@@ -1,0 +1,104 @@
+// Server settings, stored at $profile:Harambe/settings.json.
+// The file is created on first run and re-saved on every start, so new options
+// appear automatically after a mod update without losing existing values.
+
+class HarambeDeathMessageSettings
+{
+	bool enabled = true;
+	bool showKillerName = true;
+	bool showKillCount = true;
+	float displaySeconds = 10;
+}
+
+class HarambeDiscordSettings
+{
+	// Leave empty to disable. Format: https://discord.com/api/webhooks/<id>/<token>
+	string webhookUrl = "";
+	bool postDeaths = true;
+	bool postSightings = false;
+}
+
+class HarambeKillTallySettings
+{
+	bool enabled = true;
+}
+
+class HarambeSightingSettings
+{
+	bool enabled = true;
+	float cooldownMinutes = 30;
+	float displaySeconds = 8;
+	// false: Latin names from class names ("Chernogorsk"). true: the map's own labels ("Черногорск").
+	bool useMapLanguageNames = false;
+}
+
+class HarambeChestBeatSettings
+{
+	bool enabled = true;
+	float triggerDistanceMeters = 40;
+	float cooldownSeconds = 20;
+}
+
+class HarambeSettings
+{
+	int version = 1;
+
+	// > 1 makes Harambe tougher, < 1 makes him weaker. Approximate (see README).
+	float healthMultiplier = 1.0;
+	// Scales the Health and Blood damage Harambe deals to players.
+	float damageMultiplier = 1.0;
+
+	ref HarambeDeathMessageSettings deathMessage = new HarambeDeathMessageSettings();
+	ref HarambeDiscordSettings discord = new HarambeDiscordSettings();
+	ref HarambeKillTallySettings killTally = new HarambeKillTallySettings();
+	ref HarambeSightingSettings sightings = new HarambeSightingSettings();
+	ref HarambeChestBeatSettings chestBeat = new HarambeChestBeatSettings();
+
+	static const string DIR = "$profile:Harambe";
+	static const string PATH = "$profile:Harambe/settings.json";
+
+	static HarambeSettings Load()
+	{
+		HarambeSettings settings = new HarambeSettings();
+
+		if (!FileExist(DIR))
+			MakeDirectory(DIR);
+
+		if (FileExist(PATH))
+		{
+			string error;
+			if (!JsonFileLoader<HarambeSettings>.LoadFile(PATH, settings, error))
+			{
+				// Keep the broken file untouched so the admin can fix it; run on defaults.
+				Print("[Harambe] Failed to load settings, using defaults: " + error);
+				return new HarambeSettings();
+			}
+		}
+
+		settings.Sanitize();
+		settings.Save();
+		return settings;
+	}
+
+	void Save()
+	{
+		string error;
+		if (!JsonFileLoader<HarambeSettings>.SaveFile(PATH, this, error))
+			Print("[Harambe] Failed to save settings: " + error);
+	}
+
+	protected void Sanitize()
+	{
+		if (!deathMessage) deathMessage = new HarambeDeathMessageSettings();
+		if (!discord) discord = new HarambeDiscordSettings();
+		if (!killTally) killTally = new HarambeKillTallySettings();
+		if (!sightings) sightings = new HarambeSightingSettings();
+		if (!chestBeat) chestBeat = new HarambeChestBeatSettings();
+
+		healthMultiplier = Math.Clamp(healthMultiplier, 0.1, 100);
+		damageMultiplier = Math.Clamp(damageMultiplier, 0, 100);
+		sightings.cooldownMinutes = Math.Max(sightings.cooldownMinutes, 1);
+		chestBeat.triggerDistanceMeters = Math.Clamp(chestBeat.triggerDistanceMeters, 5, 200);
+		chestBeat.cooldownSeconds = Math.Max(chestBeat.cooldownSeconds, 5);
+	}
+}

@@ -1,0 +1,39 @@
+// Harambe: All Bears add-on.
+// Requires the main Harambe mod. Turns every vanilla brown bear into Harambe,
+// with no mission-file edits. Leave this add-on out to keep stock bears and
+// spawn Animal_Harambe from db/events.xml instead (see server-snippets/).
+
+class CfgPatches
+{
+	class Harambe_AllBears
+	{
+		units[] = {};
+		weapons[] = {};
+		requiredVersion = 0.1;
+		requiredAddons[] = {"Harambe"};
+	};
+};
+
+class CfgVehicles
+{
+	class AnimalBase;
+	class Animal_UrsusArctos: AnimalBase
+	{
+		displayName = "Harambe";
+		harambe_isHarambe = 1;
+		harambe_chestBeatSoundSet = "BearRoarShort_SoundSet";
+
+		// Phase 2: model = "\Harambe\data\harambe.p3d"; hiddenSelections / textures.
+
+		class Skinning
+		{
+			class ObtainedBananas
+			{
+				item = "Banana";
+				count = 6;
+				quantityMinMaxCoef[] = {0.6, 1};
+				transferToolDamageCoef = 1;
+			};
+		};
+	};
+};

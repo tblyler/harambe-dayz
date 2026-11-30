@@ -1,0 +1,10 @@
+name = "Harambe";
+picture = "";
+logo = "";
+logoSmall = "";
+logoOver = "";
+tooltip = "Harambe";
+overview = "Adds Harambe, a western lowland silverback gorilla, to DayZ. Death announcements, Discord alerts, kill tally, sightings and bananas.";
+action = "";
+author = "Harambe mod team";
+version = "0.1.0";

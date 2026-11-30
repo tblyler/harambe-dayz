@@ -1,0 +1,10 @@
+name = "Harambe: All Bears";
+picture = "";
+logo = "";
+logoSmall = "";
+logoOver = "";
+tooltip = "Harambe: All Bears";
+overview = "Requires Harambe. Turns every vanilla bear into Harambe. No mission edits needed.";
+action = "";
+author = "Harambe mod team";
+version = "0.1.0";

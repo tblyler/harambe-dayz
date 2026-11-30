@@ -1,0 +1,233 @@
+// Server-side brain: tracks living Harambes and runs announcements,
+// the kill tally, sightings and the chest-beat proximity check.
+
+class HarambeManager
+{
+	protected static ref HarambeManager s_Instance;
+
+	protected ref HarambeSettings m_Settings;
+	protected ref HarambeKillTally m_Tally;
+	protected ref array<Animal_UrsusArctos> m_Harambes = new array<Animal_UrsusArctos>();
+	protected ref array<Man> m_PlayersScratch = new array<Man>();
+
+	protected float m_NextSightingTime;
+	protected bool m_Ticking;
+
+	static HarambeManager Get()
+	{
+		if (!s_Instance)
+			s_Instance = new HarambeManager();
+		return s_Instance;
+	}
+
+	static HarambeManager GetIfExists()
+	{
+		return s_Instance;
+	}
+
+	void HarambeManager()
+	{
+		m_Settings = HarambeSettings.Load();
+		if (m_Settings.killTally.enabled)
+			m_Tally = HarambeKillTally.Load();
+
+		m_NextSightingTime = NowSeconds() + m_Settings.sightings.cooldownMinutes * 60;
+		Print("[Harambe] Manager started");
+	}
+
+	HarambeSettings GetSettings()
+	{
+		return m_Settings;
+	}
+
+	void Register(Animal_UrsusArctos harambe)
+	{
+		if (m_Harambes.Find(harambe) == -1)
+			m_Harambes.Insert(harambe);
+
+		if (!m_Ticking)
+		{
+			m_Ticking = true;
+			g_Game.GetCallQueue(CALL_CATEGORY_GAMEPLAY).CallLater(Tick, 1000, true);
+		}
+	}
+
+	void Unregister(Animal_UrsusArctos harambe)
+	{
+		m_Harambes.RemoveItem(harambe);
+	}
+
+	// ---------------------------------------------------------------- death
+
+	void OnHarambeKilled(Animal_UrsusArctos harambe, Object killer)
+	{
+		Unregister(harambe);
+
+		string killerName;
+		int killerCount;
+		PlayerIdentity identity = GetKillerIdentity(killer);
+		if (identity)
+		{
+			killerName = identity.GetName();
+			if (m_Tally)
+				killerCount = m_Tally.AddKill(identity.GetPlainId(), killerName);
+		}
+
+		HarambeDeathMessageSettings cfg = m_Settings.deathMessage;
+		string detail;
+		if (killerName != "" && cfg.showKillerName)
+		{
+			detail = "Killed by " + killerName;
+			if (cfg.showKillCount && killerCount > 0)
+				detail += " (their " + Ordinal(killerCount) + " Harambe kill)";
+			detail += ".";
+		}
+		else
+		{
+			detail = "Nobody knows what happened.";
+		}
+
+		if (cfg.enabled)
+			Broadcast("Harambe has fallen", detail, cfg.displaySeconds);
+
+		if (m_Settings.discord.postDeaths)
+			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **Harambe has fallen.** " + detail);
+	}
+
+	protected PlayerIdentity GetKillerIdentity(Object killer)
+	{
+		EntityAI killerEntity = EntityAI.Cast(killer);
+		if (!killerEntity)
+			return null;
+
+		// Melee, or a gun/item held by a player.
+		Man killerMan = Man.Cast(killerEntity);
+		if (!killerMan)
+			killerMan = killerEntity.GetHierarchyRootPlayer();
+
+		// Run over: credit the driver.
+		if (!killerMan)
+		{
+			CarScript vehicle = CarScript.Cast(killerEntity);
+			if (vehicle)
+			{
+				for (int seat = 0; seat < vehicle.CrewSize(); seat++)
+				{
+					if (vehicle.GetSeatAnimationType(seat) == DayZPlayerConstants.VEHICLESEAT_DRIVER)
+						killerMan = vehicle.CrewMember(seat);
+				}
+			}
+		}
+
+		// TODO: grenades and traps need the thrower/placer tracked separately.
+		if (!killerMan)
+			return null;
+
+		return killerMan.GetIdentity();
+	}
+
+	// ---------------------------------------------------------------- tick
+
+	protected void Tick()
+	{
+		CleanUp();
+		if (m_Harambes.Count() == 0)
+			return;
+
+		if (m_Settings.chestBeat.enabled)
+			TickChestBeat();
+
+		if (m_Settings.sightings.enabled && NowSeconds() >= m_NextSightingTime)
+		{
+			m_NextSightingTime = NowSeconds() + m_Settings.sightings.cooldownMinutes * 60;
+			AnnounceSighting();
+		}
+	}
+
+	protected void CleanUp()
+	{
+		for (int i = m_Harambes.Count() - 1; i >= 0; i--)
+		{
+			Animal_UrsusArctos harambe = m_Harambes[i];
+			if (!harambe || !harambe.IsAlive())
+				m_Harambes.Remove(i);
+		}
+	}
+
+	protected void TickChestBeat()
+	{
+		m_PlayersScratch.Clear();
+		g_Game.GetPlayers(m_PlayersScratch);
+		if (m_PlayersScratch.Count() == 0)
+			return;
+
+		float range = m_Settings.chestBeat.triggerDistanceMeters;
+		float rangeSq = range * range;
+		float now = NowSeconds();
+
+		foreach (Animal_UrsusArctos harambe : m_Harambes)
+		{
+			if (now < harambe.Harambe_GetNextChestBeatTime())
+				continue;
+
+			vector pos = harambe.GetPosition();
+			foreach (Man player : m_PlayersScratch)
+			{
+				if (!player || !player.IsAlive())
+					continue;
+
+				if (vector.DistanceSq(pos, player.GetPosition()) <= rangeSq)
+				{
+					harambe.Harambe_ChestBeat(now + m_Settings.chestBeat.cooldownSeconds);
+					break;
+				}
+			}
+		}
+	}
+
+	protected void AnnounceSighting()
+	{
+		Animal_UrsusArctos harambe = m_Harambes.GetRandomElement();
+		if (!harambe)
+			return;
+
+		HarambeTowns.SetUseMapLanguageNames(m_Settings.sightings.useMapLanguageNames);
+		string town = HarambeTowns.GetNearest(harambe.GetPosition());
+		if (town == "")
+			return;
+
+		string detail = "Last seen near " + town + ".";
+		Broadcast("Harambe has been sighted", detail, m_Settings.sightings.displaySeconds);
+
+		if (m_Settings.discord.postSightings)
+			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **Harambe has been sighted** near " + town + ".");
+	}
+
+	// ---------------------------------------------------------------- helpers
+
+	protected void Broadcast(string title, string detail, float seconds)
+	{
+		// A null identity sends to every connected player.
+		NotificationSystem.SendNotificationToPlayerIdentityExtended(null, seconds, title, detail);
+	}
+
+	protected static float NowSeconds()
+	{
+		return g_Game.GetTime() / 1000.0;
+	}
+
+	static string Ordinal(int n)
+	{
+		int mod100 = n % 100;
+		if (mod100 >= 11 && mod100 <= 13)
+			return n.ToString() + "th";
+
+		switch (n % 10)
+		{
+			case 1: return n.ToString() + "st";
+			case 2: return n.ToString() + "nd";
+			case 3: return n.ToString() + "rd";
+		}
+		return n.ToString() + "th";
+	}
+}

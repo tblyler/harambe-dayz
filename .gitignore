@@ -1,0 +1,13 @@
+# Build output
+build/
+*.pbo
+*.bisign
+
+# Private signing keys: NEVER commit
+*.biprivatekey
+
+# Large source art lives outside git (or in git-lfs)
+source/**/*.blend1
+source/**/*.psd
+source/**/*.tga
+source/scan/
