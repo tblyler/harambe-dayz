@@ -80,14 +80,16 @@ class HarambeManager
 		{
 			detail = "Killed by " + killerName;
 			if (cfg.showKillCount && killerCount > 0)
+				detail += " (their " + Ordinal(killerCount) + " Harambe kill)";
+			detail += ".";
+
+			// "Killed by X (their 3rd Harambe kill). Monster."
+			if (cfg.showKillCount)
 			{
-				detail += " (their " + Ordinal(killerCount) + " Harambe kill";
 				string jab = HarambeMemes.RepeatKillerJab(killerCount);
 				if (jab != "")
-					detail += ". " + jab;
-				detail += ")";
+					detail += " " + jab;
 			}
-			detail += ".";
 		}
 		else
 		{
