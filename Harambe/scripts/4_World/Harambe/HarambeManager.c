@@ -165,22 +165,35 @@ class HarambeManager
 		float rangeSq = range * range;
 		float now = NowSeconds();
 
+		HarambeChestBeatSettings cfg = m_Settings.chestBeat;
+
 		foreach (Animal_UrsusArctos harambe : m_Harambes)
 		{
 			if (now < harambe.Harambe_GetNextChestBeatTime())
 				continue;
 
 			vector pos = harambe.GetPosition();
+			bool beat = false;
 			foreach (Man player : m_PlayersScratch)
 			{
 				if (!player || !player.IsAlive())
 					continue;
 
-				if (vector.DistanceSq(pos, player.GetPosition()) <= rangeSq)
+				if (vector.DistanceSq(pos, player.GetPosition()) > rangeSq)
+					continue;
+
+				if (!beat)
 				{
-					harambe.Harambe_ChestBeat(now + m_Settings.chestBeat.cooldownSeconds);
-					break;
+					harambe.Harambe_ChestBeat(now + cfg.cooldownSeconds);
+					beat = true;
 				}
+
+				if (!cfg.showMessage)
+					break;
+
+				PlayerIdentity identity = player.GetIdentity();
+				if (identity)
+					NotificationSystem.SendNotificationToPlayerIdentityExtended(identity, cfg.displaySeconds, "Harambe is beating his chest", "He knows you're here.");
 			}
 		}
 	}

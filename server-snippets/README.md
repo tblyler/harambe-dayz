@@ -69,3 +69,5 @@ On first start the mod writes `<server profile>/Harambe/settings.json`. Edit it 
 | `chestBeat.enabled` | `true` | Warning sound when a player gets close. |
 | `chestBeat.triggerDistanceMeters` | `40` | Trigger range (5 to 200). |
 | `chestBeat.cooldownSeconds` | `20` | Minimum time between warnings per Harambe. |
+| `chestBeat.showMessage` | `true` | Also show an on-screen warning to the players in range. |
+| `chestBeat.displaySeconds` | `4` | How long that warning stays up. |

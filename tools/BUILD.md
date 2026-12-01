@@ -54,19 +54,31 @@ Final layout:
 ```
 
 ## Test on a local dedicated server
-1. Copy `@Harambe` and `@Harambe_AllBears` into the DayZ Server folder (DayZ Tools ships a server, or install "DayZ Server" from Steam Tools).
+1. Copy `@Harambe` and `@Harambe_AllBears` into the DayZ Server folder (install "DayZ Server" from Steam → Library → Tools).
 2. Copy `harambe.bikey` into the server's `keys\` folder.
-3. Start the server:
+3. Add a test spawn to `mpmissions\dayzOffline.chernarusplus\init.c`, right after the opening `{` of `StartingEquipSetup` (remove it before going live):
+   ```c
+   // HARAMBE TEST
+   player.SetAllowDamage(false); // god mode
+   player.GetHumanInventory().CreateInHands("FirefighterAxe");
+   player.GetInventory().CreateInInventory("KitchenKnife");
+   vector harambePos = player.GetPosition() + Vector(0, 0, 60); // 60 m north, inland
+   harambePos[1] = GetGame().SurfaceY(harambePos[0], harambePos[2]);
+   GetGame().CreateObject("Animal_UrsusArctos", harambePos, false, true);
    ```
-   DayZServer_x64.exe -config=serverDZ.cfg -port=2302 -profiles=profiles -mod=@Harambe;@Harambe_AllBears -dologs -adminlog -scriptDebug=true
+   It runs for every new character, so a respawn brings a fresh bear.
+4. Start the server. **Quote the arguments in PowerShell**, or it splits `-config=serverDZ.cfg` at the dot:
+   ```powershell
+   .\DayZServer_x64.exe "-config=serverDZ.cfg" "-port=2302" "-profiles=profiles" "-mod=@Harambe;@Harambe_AllBears" -dologs -adminlog -freezecheck
    ```
-4. Start DayZ with the same `-mod=` list and connect to `127.0.0.1:2302`.
-5. Check `profiles\Harambe\settings.json` was created, and look for `[Harambe]` lines and script errors in `profiles\*.RPT` / `script_*.log`.
+5. Connect through the **DayZ Launcher** so BattlEye runs: Mods → Add local mod (both `@` folders), then Servers → Direct connect `127.0.0.1:2302`. Starting `DayZ_x64.exe` directly gets you kicked by BattlEye.
+6. Check `profiles\Harambe\settings.json` was created, and look for `[Harambe] Manager started` and script errors in `profiles\script_*.log` / `*.RPT`.
+7. For a quick kill test, set `healthMultiplier` to `0.1` in `settings.json` and restart. He then takes 10× damage.
 
 ### Test checklist
 - [ ] Server starts with no script compile errors.
-- [ ] Spawn one (admin tool or the debug console): `GetGame().CreateObject("Animal_Harambe", GetGame().GetPlayer().GetPosition() + "10 0 10", false, true);`
-- [ ] Walk within 40 m and hear the chest-beat placeholder (bear roar), no more than once per 20 s.
+- [ ] The bear is solid black with no fur cards (placeholder coat), and its name in the vicinity/inventory reads "Harambe".
+- [ ] Walk within 40 m: the bear roar plays and "Harambe is beating his chest" appears, no more than once per 20 s.
 - [ ] Kill him: every player sees "Harambe has fallen. Killed by …", and `kills.json` updates.
 - [ ] Set `discord.webhookUrl`: the message arrives in Discord.
 - [ ] Skin him: bananas drop, along with the usual bear meat and pelt.

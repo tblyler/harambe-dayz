@@ -55,7 +55,11 @@ class CfgVehicles
 		// Placeholder until the gorilla sounds land.
 		harambe_chestBeatSoundSet = "BearRoarShort_SoundSet";
 
-		// Phase 2: model = "\Harambe\data\harambe.p3d"; hiddenSelections / textures.
+		// Placeholder coat until the real model lands (Phase 2: model = "\Harambe\data\harambe.p3d").
+		// The vanilla bear p3d has two hidden selections: body_injury = the body, flags = the fur cards.
+		// Flat near-black body; the fur cards get a fully transparent texture so they disappear.
+		hiddenSelections[] = {"body_injury", "flags"};
+		hiddenSelectionsTextures[] = {"#(argb,8,8,3)color(0.04,0.04,0.04,1,co)", "#(argb,8,8,3)color(0,0,0,0,co)"};
 
 		class Skinning: Skinning
 		{

@@ -23,7 +23,9 @@ class CfgVehicles
 		harambe_isHarambe = 1;
 		harambe_chestBeatSoundSet = "BearRoarShort_SoundSet";
 
-		// Phase 2: model = "\Harambe\data\harambe.p3d"; hiddenSelections / textures.
+		// Same placeholder coat as Animal_Harambe (see Harambe/config.cpp).
+		hiddenSelections[] = {"body_injury", "flags"};
+		hiddenSelectionsTextures[] = {"#(argb,8,8,3)color(0.04,0.04,0.04,1,co)", "#(argb,8,8,3)color(0,0,0,0,co)"};
 
 		class Skinning
 		{

@@ -37,6 +37,9 @@ class HarambeChestBeatSettings
 	bool enabled = true;
 	float triggerDistanceMeters = 40;
 	float cooldownSeconds = 20;
+	// Also show "Harambe is beating his chest" to the players in range.
+	bool showMessage = true;
+	float displaySeconds = 4;
 }
 
 class HarambeSettings
