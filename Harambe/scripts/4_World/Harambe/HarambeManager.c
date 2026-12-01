@@ -28,6 +28,7 @@ class HarambeManager
 	void HarambeManager()
 	{
 		m_Settings = HarambeSettings.Load();
+		HarambeMemes.Configure(m_Settings.memes);
 		if (m_Settings.killTally.enabled)
 			m_Tally = HarambeKillTally.Load();
 
@@ -79,19 +80,31 @@ class HarambeManager
 		{
 			detail = "Killed by " + killerName;
 			if (cfg.showKillCount && killerCount > 0)
-				detail += " (their " + Ordinal(killerCount) + " Harambe kill)";
+			{
+				detail += " (their " + Ordinal(killerCount) + " Harambe kill";
+				string jab = HarambeMemes.RepeatKillerJab(killerCount);
+				if (jab != "")
+					detail += ". " + jab;
+				detail += ")";
+			}
 			detail += ".";
 		}
 		else
 		{
-			detail = "Nobody knows what happened.";
+			detail = HarambeMemes.UnknownKiller();
 		}
 
+		string epitaph = HarambeMemes.Epitaph();
+		if (epitaph != "")
+			detail += " " + epitaph;
+
+		string title = HarambeMemes.DeathTitle();
+
 		if (cfg.enabled)
-			Broadcast("Harambe has fallen", detail, cfg.displaySeconds);
+			Broadcast(title, detail, cfg.displaySeconds);
 
 		if (m_Settings.discord.postDeaths)
-			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **Harambe has fallen.** " + detail);
+			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **" + title + ".** " + detail);
 	}
 
 	protected PlayerIdentity GetKillerIdentity(Object killer)
@@ -193,7 +206,7 @@ class HarambeManager
 
 				PlayerIdentity identity = player.GetIdentity();
 				if (identity)
-					NotificationSystem.SendNotificationToPlayerIdentityExtended(identity, cfg.displaySeconds, "Harambe is beating his chest", "He knows you're here.");
+					NotificationSystem.SendNotificationToPlayerIdentityExtended(identity, cfg.displaySeconds, "Harambe is beating his chest", HarambeMemes.ChestBeatDetail());
 			}
 		}
 	}
@@ -209,11 +222,12 @@ class HarambeManager
 		if (town == "")
 			return;
 
-		string detail = "Last seen near " + town + ".";
-		Broadcast("Harambe has been sighted", detail, m_Settings.sightings.displaySeconds);
+		string title = HarambeMemes.SightingTitle();
+		string detail = HarambeMemes.SightingDetail(town);
+		Broadcast(title, detail, m_Settings.sightings.displaySeconds);
 
 		if (m_Settings.discord.postSightings)
-			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **Harambe has been sighted** near " + town + ".");
+			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **" + title + ".** " + detail);
 	}
 
 	// ---------------------------------------------------------------- helpers

@@ -42,6 +42,14 @@ class HarambeChestBeatSettings
 	float displaySeconds = 4;
 }
 
+class HarambeMemeSettings
+{
+	// Random meme lines in the death, sighting and chest-beat messages.
+	bool enabled = true;
+	// Includes "Dicks out for Harambe". Turn off for family-friendly servers.
+	bool allowCrude = true;
+}
+
 class HarambeSettings
 {
 	int version = 1;
@@ -56,6 +64,7 @@ class HarambeSettings
 	ref HarambeKillTallySettings killTally = new HarambeKillTallySettings();
 	ref HarambeSightingSettings sightings = new HarambeSightingSettings();
 	ref HarambeChestBeatSettings chestBeat = new HarambeChestBeatSettings();
+	ref HarambeMemeSettings memes = new HarambeMemeSettings();
 
 	static const string DIR = "$profile:Harambe";
 	static const string PATH = "$profile:Harambe/settings.json";
@@ -97,6 +106,7 @@ class HarambeSettings
 		if (!killTally) killTally = new HarambeKillTallySettings();
 		if (!sightings) sightings = new HarambeSightingSettings();
 		if (!chestBeat) chestBeat = new HarambeChestBeatSettings();
+		if (!memes) memes = new HarambeMemeSettings();
 
 		healthMultiplier = Math.Clamp(healthMultiplier, 0.1, 100);
 		damageMultiplier = Math.Clamp(damageMultiplier, 0, 100);

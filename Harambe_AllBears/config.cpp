@@ -20,6 +20,7 @@ class CfgVehicles
 	class Animal_UrsusArctos: AnimalBase
 	{
 		displayName = "Harambe";
+		descriptionShort = "A western lowland silverback gorilla. He did nothing wrong.";
 		harambe_isHarambe = 1;
 		harambe_chestBeatSoundSet = "BearRoarShort_SoundSet";
 

@@ -71,3 +71,5 @@ On first start the mod writes `<server profile>/Harambe/settings.json`. Edit it 
 | `chestBeat.cooldownSeconds` | `20` | Minimum time between warnings per Harambe. |
 | `chestBeat.showMessage` | `true` | Also show an on-screen warning to the players in range. |
 | `chestBeat.displaySeconds` | `4` | How long that warning stays up. |
+| `memes.enabled` | `true` | Random meme lines in the death, sighting and chest-beat messages ("Harambe did nothing wrong", "Harambe lives"). Off gives plain messages. |
+| `memes.allowCrude` | `true` | Includes "Dicks out for Harambe". Turn off for family-friendly servers. |

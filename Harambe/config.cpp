@@ -47,7 +47,7 @@ class CfgVehicles
 	{
 		scope = 2;
 		displayName = "Harambe";
-		descriptionShort = "A western lowland silverback gorilla. Approach with respect.";
+		descriptionShort = "A western lowland silverback gorilla. He did nothing wrong.";
 
 		// Read by scripts/4_World/Harambe/Animal_UrsusArctos.c
 		harambe_isHarambe = 1;
