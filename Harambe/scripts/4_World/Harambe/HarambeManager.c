@@ -109,6 +109,36 @@ class HarambeManager
 			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **" + title + ".** " + detail);
 	}
 
+	// ---------------------------------------------------------------- Harambe kills a player
+
+	void OnPlayerKilledByHarambe(PlayerBase victim)
+	{
+		HarambeMauledSettings cfg = m_Settings.mauled;
+		if (!cfg.enabled && !m_Settings.discord.postPlayerKills)
+			return;
+
+		string victimName = "A survivor";
+		PlayerIdentity identity = victim.GetIdentity();
+		if (identity)
+			victimName = identity.GetName();
+
+		int victims;
+		if (m_Tally)
+			victims = m_Tally.AddHarambeVictim();
+
+		string title = HarambeMemes.MauledTitle();
+		string detail = HarambeMemes.MauledDetail(victimName);
+		string count = HarambeMemes.VictimCount(victims);
+		if (count != "")
+			detail += " " + count;
+
+		if (cfg.enabled)
+			Broadcast(title, detail, cfg.displaySeconds);
+
+		if (m_Settings.discord.postPlayerKills)
+			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **" + title + ".** " + detail);
+	}
+
 	protected PlayerIdentity GetKillerIdentity(Object killer)
 	{
 		EntityAI killerEntity = EntityAI.Cast(killer);

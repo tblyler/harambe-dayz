@@ -61,6 +61,7 @@ On first start the mod writes `<server profile>/Harambe/settings.json`. Edit it 
 | `discord.webhookUrl` | `""` | Discord webhook URL. Empty = off. |
 | `discord.postDeaths` | `true` | Post deaths to Discord. |
 | `discord.postSightings` | `false` | Post sightings to Discord. |
+| `discord.postPlayerKills` | `true` | Post when Harambe kills a player. |
 | `killTally.enabled` | `true` | Keep per-player kill counts in `Harambe/kills.json`. |
 | `sightings.enabled` | `true` | Periodically announce the town nearest a living Harambe. |
 | `sightings.cooldownMinutes` | `30` | Time between sightings (min 1). |
@@ -71,5 +72,8 @@ On first start the mod writes `<server profile>/Harambe/settings.json`. Edit it 
 | `chestBeat.cooldownSeconds` | `20` | Minimum time between warnings per Harambe. |
 | `chestBeat.showMessage` | `true` | Also show an on-screen warning to the players in range. |
 | `chestBeat.displaySeconds` | `4` | How long that warning stays up. |
+| `mauled.enabled` | `true` | Announce it when Harambe kills a player ("Tester has joined Harambe in the enclosure. That's 7 survivors and counting."). |
+| `mauled.displaySeconds` | `10` | How long that message stays up. |
+| `mauled.creditWindowSeconds` | `180` | A player who bleeds out within this long after his last hit still counts as his kill, unless someone or something else killed them. |
 | `memes.enabled` | `true` | Random meme lines in the death, sighting and chest-beat messages ("Harambe did nothing wrong", "Harambe lives"). Off gives plain messages. |
 | `memes.allowCrude` | `true` | Includes "Dicks out for Harambe". Turn off for family-friendly servers. |

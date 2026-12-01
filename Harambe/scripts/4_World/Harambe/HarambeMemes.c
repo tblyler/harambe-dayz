@@ -49,6 +49,32 @@ class HarambeMemes
 		return Pick(lines, null);
 	}
 
+	// ---------------------------------------------------------------- Harambe kills a player
+
+	static string MauledTitle()
+	{
+		TStringArray lines = {"Harambe got his revenge", "Harambe strikes back", "Justice for Harambe", "Harambe has claimed a victim"};
+		return Pick(lines, null);
+	}
+
+	// %1 = victim name.
+	static string MauledDetail(string victim)
+	{
+		TStringArray lines = {"%1 was killed by Harambe.", "%1 has joined Harambe in the enclosure.", "%1 got too close to the enclosure.", "%1 learned what 400 pounds of silverback can do.", "%1 should not have made eye contact.", "%1 was mauled. Harambe did nothing wrong."};
+		TStringArray crude = {"%1 had their dicks out at the wrong time."};
+		return string.Format(Pick(lines, crude), victim);
+	}
+
+	// Running count of his victims, or "" if unknown.
+	static string VictimCount(int victims)
+	{
+		if (victims <= 0)
+			return "";
+		if (victims == 1)
+			return "His first victim.";
+		return "That's " + victims.ToString() + " survivors and counting.";
+	}
+
 	// ---------------------------------------------------------------- sightings
 
 	static string SightingTitle()

@@ -16,6 +16,7 @@ class HarambeDiscordSettings
 	string webhookUrl = "";
 	bool postDeaths = true;
 	bool postSightings = false;
+	bool postPlayerKills = true;
 }
 
 class HarambeKillTallySettings
@@ -42,6 +43,16 @@ class HarambeChestBeatSettings
 	float displaySeconds = 4;
 }
 
+class HarambeMauledSettings
+{
+	// Announce it when Harambe kills a player.
+	bool enabled = true;
+	float displaySeconds = 10;
+	// A player who bleeds out after a Harambe attack still counts as his kill
+	// if they die within this many seconds of his last hit (and nobody else killed them).
+	float creditWindowSeconds = 180;
+}
+
 class HarambeMemeSettings
 {
 	// Random meme lines in the death, sighting and chest-beat messages.
@@ -64,6 +75,7 @@ class HarambeSettings
 	ref HarambeKillTallySettings killTally = new HarambeKillTallySettings();
 	ref HarambeSightingSettings sightings = new HarambeSightingSettings();
 	ref HarambeChestBeatSettings chestBeat = new HarambeChestBeatSettings();
+	ref HarambeMauledSettings mauled = new HarambeMauledSettings();
 	ref HarambeMemeSettings memes = new HarambeMemeSettings();
 
 	static const string DIR = "$profile:Harambe";
@@ -106,6 +118,7 @@ class HarambeSettings
 		if (!killTally) killTally = new HarambeKillTallySettings();
 		if (!sightings) sightings = new HarambeSightingSettings();
 		if (!chestBeat) chestBeat = new HarambeChestBeatSettings();
+		if (!mauled) mauled = new HarambeMauledSettings();
 		if (!memes) memes = new HarambeMemeSettings();
 
 		healthMultiplier = Math.Clamp(healthMultiplier, 0.1, 100);
@@ -113,5 +126,6 @@ class HarambeSettings
 		sightings.cooldownMinutes = Math.Max(sightings.cooldownMinutes, 1);
 		chestBeat.triggerDistanceMeters = Math.Clamp(chestBeat.triggerDistanceMeters, 5, 200);
 		chestBeat.cooldownSeconds = Math.Max(chestBeat.cooldownSeconds, 5);
+		mauled.creditWindowSeconds = Math.Max(mauled.creditWindowSeconds, 0);
 	}
 }

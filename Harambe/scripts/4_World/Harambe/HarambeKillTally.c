@@ -9,7 +9,10 @@ class HarambeKillRecord
 
 class HarambeKillTally
 {
+	// Harambes killed by players.
 	int totalKills;
+	// Players killed by Harambe.
+	int playersKilled;
 	ref array<ref HarambeKillRecord> players = new array<ref HarambeKillRecord>();
 
 	static const string PATH = "$profile:Harambe/kills.json";
@@ -49,6 +52,14 @@ class HarambeKillTally
 
 		Save();
 		return record.kills;
+	}
+
+	// Returns Harambe's new victim count.
+	int AddHarambeVictim()
+	{
+		playersKilled++;
+		Save();
+		return playersKilled;
 	}
 
 	HarambeKillRecord Find(string steamId)

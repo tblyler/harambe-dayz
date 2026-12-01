@@ -80,6 +80,7 @@ Final layout:
 - [ ] The bear is solid black with no fur cards (placeholder coat), and its name in the vicinity/inventory reads "Harambe".
 - [ ] Walk within 40 m: the bear roar plays and "Harambe is beating his chest" appears, no more than once per 20 s.
 - [ ] Kill him: every player sees "Harambe has fallen. Killed by …", and `kills.json` updates.
+- [ ] Let him kill you (remove `SetAllowDamage(false)` from `init.c` first): everyone sees "Harambe got his revenge…", and `kills.json` `playersKilled` goes up.
 - [ ] Set `discord.webhookUrl`: the message arrives in Discord.
 - [ ] Skin him: bananas drop, along with the usual bear meat and pelt.
 - [ ] Set `sightings.cooldownMinutes` to 1: a "sighted near <town>" message appears.
