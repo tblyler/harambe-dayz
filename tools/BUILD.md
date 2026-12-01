@@ -67,13 +67,19 @@ Final layout:
    GetGame().CreateObject("Animal_UrsusArctos", harambePos, false, true);
    ```
    It runs for every new character, so a respawn brings a fresh bear.
-4. Start the server. **Quote the arguments in PowerShell**, or it splits `-config=serverDZ.cfg` at the dot:
+4. For daylight, set these in `serverDZ.cfg` (the default `serverTime="SystemTime"` follows your PC clock, so evening tests are at night):
+   ```
+   serverTime="2024/6/15/9/00";
+   serverTimePersistent=0;
+   serverTimeAcceleration=1;
+   ```
+5. Start the server. **Quote the arguments in PowerShell**, or it splits `-config=serverDZ.cfg` at the dot:
    ```powershell
    .\DayZServer_x64.exe "-config=serverDZ.cfg" "-port=2302" "-profiles=profiles" "-mod=@Harambe;@Harambe_AllBears" -dologs -adminlog -freezecheck
    ```
-5. Connect through the **DayZ Launcher** so BattlEye runs: Mods → Add local mod (both `@` folders), then Servers → Direct connect `127.0.0.1:2302`. Starting `DayZ_x64.exe` directly gets you kicked by BattlEye.
-6. Check `profiles\Harambe\settings.json` was created, and look for `[Harambe] Manager started` and script errors in `profiles\script_*.log` / `*.RPT`.
-7. For a quick kill test, set `healthMultiplier` to `0.1` in `settings.json` and restart. He then takes 10× damage.
+6. Connect through the **DayZ Launcher** so BattlEye runs: Mods → Add local mod (both `@` folders), then Servers → Direct connect `127.0.0.1:2302`. Starting `DayZ_x64.exe` directly gets you kicked by BattlEye.
+7. Check `profiles\Harambe\settings.json` was created, and look for `[Harambe] Manager started` and script errors in `profiles\script_*.log` / `*.RPT`.
+8. For a quick kill test, set `healthMultiplier` to `0.1` in `settings.json` and restart. He then takes 10× damage.
 
 ### Test checklist
 - [ ] Server starts with no script compile errors.
