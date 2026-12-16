@@ -93,9 +93,15 @@ class HarambeSettings
 			string error;
 			if (!JsonFileLoader<HarambeSettings>.LoadFile(PATH, settings, error))
 			{
-				// Keep the broken file untouched so the admin can fix it; run on defaults.
-				Print("[Harambe] Failed to load settings, using defaults: " + error);
-				return new HarambeSettings();
+				// Keep the broken file untouched so the admin can fix it; run on defaults,
+				// with crude memes off since we can't tell whether the admin wanted them.
+				HarambeSettings fallback = new HarambeSettings();
+				fallback.memes.allowCrude = false;
+				Print("[Harambe] ==================================================================");
+				Print("[Harambe] settings.json could not be read: " + error);
+				Print("[Harambe] Running on DEFAULTS (crude memes off, multipliers 1, no Discord) until it is fixed.");
+				Print("[Harambe] ==================================================================");
+				return fallback;
 			}
 		}
 

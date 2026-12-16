@@ -1,0 +1,11 @@
+<!--
+    Goes inside <territories> in your mission's cfgenvironment.xml, next to the
+    vanilla Bear territory.
+
+    Herd events and territories pair up by name: event "AnimalBear" spawns in
+    territory "Bear", so event "AnimalHarambe" spawns in territory "Harambe".
+    This reuses the bear's own territory file, so Harambe lives where bears do.
+-->
+<territory type="Herd" name="Harambe" behavior="BlissBearGroupBeh">
+    <file usable="bear_territories"/>
+</territory>

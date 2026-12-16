@@ -29,7 +29,23 @@ class HarambeDiscordCallback: RestCallback
 class HarambeDiscord
 {
 	protected static const string WEBHOOK_PATH = "/api/webhooks/";
+	protected static const string MARKDOWN_CHARS = "\\*_~`|>#[]()<-:@";
 	protected static ref HarambeDiscordCallback s_Callback;
+
+	// Escapes Discord markdown in player-chosen text (names), so a name like
+	// "[free nitro](https://...)" shows as plain text instead of a link.
+	static string Escape(string text)
+	{
+		string result = "";
+		for (int i = 0; i < text.Length(); i++)
+		{
+			string c = text.Get(i);
+			if (MARKDOWN_CHARS.Contains(c))
+				result += "\\";
+			result += c;
+		}
+		return result;
+	}
 
 	static void Post(string webhookUrl, string message)
 	{

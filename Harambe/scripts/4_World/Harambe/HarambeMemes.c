@@ -57,12 +57,12 @@ class HarambeMemes
 		return Pick(lines, null);
 	}
 
-	// %1 = victim name.
-	static string MauledDetail(string victim)
+	// Returns a template: %1 = victim name.
+	static string MauledDetail()
 	{
 		TStringArray lines = {"%1 was killed by Harambe.", "%1 has joined Harambe in the enclosure.", "%1 got too close to the enclosure.", "%1 learned what 400 pounds of silverback can do.", "%1 should not have made eye contact.", "%1 was mauled. Harambe did nothing wrong."};
 		TStringArray crude = {"%1 had their dicks out at the wrong time."};
-		return string.Format(Pick(lines, crude), victim);
+		return Pick(lines, crude);
 	}
 
 	// Running count of his victims, or "" if unknown.

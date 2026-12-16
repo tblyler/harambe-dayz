@@ -20,16 +20,15 @@ Load only the main mod (`-mod=@Harambe`) and edit the `AnimalBear` event in your
 <child lootmax="0" lootmin="0" max="1" min="1" type="Animal_Harambe"/>
 ```
 
-**A mix of bears and Harambes:** list both children. See [`events.AnimalBear.mixed.xml`](events.AnimalBear.mixed.xml) for the full event.
+**A mix of bears and Harambes:** run Harambe as his own herd, next to the vanilla bears. Three edits, all in your mission folder:
 
-```xml
-<children>
-    <child lootmax="0" lootmin="0" max="1" min="1" type="Animal_UrsusArctos"/>
-    <child lootmax="0" lootmin="0" max="1" min="1" type="Animal_Harambe"/>
-</children>
-```
+1. **`db/events.xml`:** lower the vanilla `AnimalBear` event's `<min>`/`<max>`, and add the `AnimalHarambe` event from [`mixed.events.xml`](mixed.events.xml). Each event's min/max is a head count, so on Chernarus (2 bears in vanilla) a 1 + 1 split keeps the total. Livonia ships 5/8 bears and Sakhal 3/3; split those however you like.
+2. **`cfgenvironment.xml`:** add the `Harambe` territory from [`mixed.cfgenvironment.xml`](mixed.cfgenvironment.xml) inside `<territories>`. Vanilla pairs herd events with territories by name (`AnimalBear` spawns in `Bear`, `AnimalDeer` in `Deer`), and this territory reuses `bear_territories`, so Harambe lives where the bears do.
+3. **`db/types.xml`:** add the entry below.
 
-> **Not yet verified:** how the Central Economy splits spawns between children of a `limit="custom"` event. Vanilla infected events use the child `min` value as a relative weight, which suggests `min="7"` / `min="3"` gives roughly 70/30. We'll confirm this in testing and update these snippets.
+> **Why not two children in the AnimalBear event?** A child's `min`/`max` is the size of each group, not a weight: vanilla goat herds list several children and spawn all of them together. Two children would spawn a bear and a Harambe side by side at every spawn point.
+>
+> **Not yet tested in game:** the separate-event setup follows the vanilla naming pattern but hasn't been run on a server yet.
 
 Also add Harambe to `db/types.xml` (copy the vanilla bear entry) so the economy tracks him:
 

@@ -75,44 +75,56 @@ class HarambeManager
 		}
 
 		HarambeDeathMessageSettings cfg = m_Settings.deathMessage;
-		string detail;
-		if (killerName != "" && cfg.showKillerName)
+
+		// %1 = the killer's name, filled in separately for in-game and (escaped) for Discord.
+		string line;
+		string name = "";
+		if (identity)
 		{
-			detail = "Killed by " + killerName;
+			name = killerName;
+			if (!cfg.showKillerName)
+				name = "another survivor";
+
+			line = "Killed by %1";
 			if (cfg.showKillCount && killerCount > 0)
-				detail += " (their " + Ordinal(killerCount) + " Harambe kill)";
-			detail += ".";
+				line += " (their " + Ordinal(killerCount) + " Harambe kill)";
+			line += ".";
 
 			// "Killed by X (their 3rd Harambe kill). Monster."
 			if (cfg.showKillCount)
 			{
 				string jab = HarambeMemes.RepeatKillerJab(killerCount);
 				if (jab != "")
-					detail += " " + jab;
+					line += " " + jab;
 			}
 		}
 		else
 		{
-			detail = HarambeMemes.UnknownKiller();
+			line = HarambeMemes.UnknownKiller();
 		}
 
 		string epitaph = HarambeMemes.Epitaph();
 		if (epitaph != "")
-			detail += " " + epitaph;
+			line += " " + epitaph;
 
 		string title = HarambeMemes.DeathTitle();
 
 		if (cfg.enabled)
-			Broadcast(title, detail, cfg.displaySeconds);
+			Broadcast(title, string.Format(line, name), cfg.displaySeconds);
 
 		if (m_Settings.discord.postDeaths)
-			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **" + title + ".** " + detail);
+			PostDiscord(title, line, name);
 	}
 
 	// ---------------------------------------------------------------- Harambe kills a player
 
 	void OnPlayerKilledByHarambe(PlayerBase victim)
 	{
+		// Count every victim, even with both announcements off.
+		int victims;
+		if (m_Tally)
+			victims = m_Tally.AddHarambeVictim();
+
 		HarambeMauledSettings cfg = m_Settings.mauled;
 		if (!cfg.enabled && !m_Settings.discord.postPlayerKills)
 			return;
@@ -122,21 +134,24 @@ class HarambeManager
 		if (identity)
 			victimName = identity.GetName();
 
-		int victims;
-		if (m_Tally)
-			victims = m_Tally.AddHarambeVictim();
-
 		string title = HarambeMemes.MauledTitle();
-		string detail = HarambeMemes.MauledDetail(victimName);
+		string line = HarambeMemes.MauledDetail(); // %1 = victim name
 		string count = HarambeMemes.VictimCount(victims);
 		if (count != "")
-			detail += " " + count;
+			line += " " + count;
 
 		if (cfg.enabled)
-			Broadcast(title, detail, cfg.displaySeconds);
+			Broadcast(title, string.Format(line, victimName), cfg.displaySeconds);
 
 		if (m_Settings.discord.postPlayerKills)
-			HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **" + title + ".** " + detail);
+			PostDiscord(title, line, victimName);
+	}
+
+	// Player names are escaped so they can't inject Discord markdown or links.
+	protected void PostDiscord(string title, string line, string playerName)
+	{
+		string detail = string.Format(line, HarambeDiscord.Escape(playerName));
+		HarambeDiscord.Post(m_Settings.discord.webhookUrl, ":gorilla: **" + title + ".** " + detail);
 	}
 
 	protected PlayerIdentity GetKillerIdentity(Object killer)

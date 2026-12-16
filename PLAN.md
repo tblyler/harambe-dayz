@@ -10,11 +10,11 @@ A server mod that adds Harambe, a western lowland silverback gorilla, to DayZ. B
 
 | Item | Contents | Server setup |
 |---|---|---|
-| **Harambe** (main mod) | `Animal_Harambe` class, model, textures, sounds, scripts, extras. Vanilla bears are untouched. | Add `Animal_Harambe` to the `AnimalBear` event in `db/events.xml` (snippets shipped) |
+| **Harambe** (main mod) | `Animal_Harambe` class, model, textures, sounds, scripts, extras. Vanilla bears are untouched. | Add an `AnimalHarambe` event and `Harambe` territory (snippets shipped) |
 | **Harambe: All Bears** (add-on, requires main mod) | Config patch so the vanilla `Animal_UrsusArctos` uses the Harambe model, name, sounds and skinning yields | None |
 
 - **All bears (default):** load both items.
-- **A percentage, or keeping stock bears:** load the main mod only and edit the `AnimalBear` event in the mission's `db/events.xml` (that is where bears actually spawn; `cfgenvironment.xml` only defines their territories). Add `Animal_Harambe` as a second child next to `Animal_UrsusArctos`. Snippets are in `server-snippets/`. How the economy weights the children still has to be confirmed in testing.
+- **A percentage, or keeping stock bears:** load the main mod only and edit the `AnimalBear` event in the mission's `db/events.xml` (that is where bears actually spawn; `cfgenvironment.xml` only defines their territories). Add a separate `AnimalHarambe` event and a matching `Harambe` territory (reusing `bear_territories`), and lower the bear event's count. Snippets are in `server-snippets/`. Two children in one event would spawn a bear and a Harambe together, because child min/max is group size, not a weight.
 - The percentage lives in the spawn file rather than the mod's settings file. That keeps the Central Economy's counts correct; a script-based swap risks unbounded respawns.
 - Both items need to be on clients as well, because of the model, textures and sounds. Players download them automatically from the Workshop.
 

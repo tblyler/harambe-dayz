@@ -8,6 +8,10 @@ modded class Animal_UrsusArctos
 {
 	protected bool m_Harambe_IsHarambe;
 	protected float m_Harambe_NextChestBeatTime;
+	// Last thing that hit him, so a kill finished by the health multiplier's
+	// script damage (which has no source) still credits the right player.
+	protected EntityAI m_Harambe_LastAttacker;
+	protected int m_Harambe_LastHitTime;
 
 	void Animal_UrsusArctos()
 	{
@@ -43,15 +47,31 @@ modded class Animal_UrsusArctos
 	{
 		super.EEKilled(killer);
 
-		if (m_Harambe_IsHarambe && g_Game.IsServer())
-			HarambeManager.Get().OnHarambeKilled(this, killer);
+		if (!m_Harambe_IsHarambe || !g_Game.IsServer())
+			return;
+
+		Object credit = killer;
+		if ((!credit || credit == this) && m_Harambe_LastAttacker && g_Game.GetTime() - m_Harambe_LastHitTime < 5000)
+			credit = m_Harambe_LastAttacker;
+
+		HarambeManager.Get().OnHarambeKilled(this, credit);
 	}
 
 	override void EEHitBy(TotalDamageResult damageResult, int damageType, EntityAI source, int component, string dmgZone, string ammo, vector modelPos, float speedCoef)
 	{
 		super.EEHitBy(damageResult, damageType, source, component, dmgZone, ammo, modelPos, speedCoef);
 
-		if (!m_Harambe_IsHarambe || !g_Game.IsServer() || !IsAlive() || !damageResult)
+		if (!m_Harambe_IsHarambe || !g_Game.IsServer())
+			return;
+
+		// Record before the AddHealth below, which can kill him (and run EEKilled) on the spot.
+		if (source && source != this)
+		{
+			m_Harambe_LastAttacker = source;
+			m_Harambe_LastHitTime = g_Game.GetTime();
+		}
+
+		if (!IsAlive() || !damageResult)
 			return;
 
 		// Approximate health multiplier: give back (or take extra) health after each hit.

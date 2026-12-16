@@ -51,13 +51,10 @@ modded class PlayerBase
 		if (m_Harambe_LastHitTime == 0)
 			return false;
 
-		// Bled out (or similar) after his attack: only if nobody and nothing else gets the credit.
+		// Bled out after his attack: only when the engine names no killer (or the player
+		// themselves). Their own gun, a grenade, a zombie or another player all take the credit instead.
 		if (killer && killer != this)
-		{
-			EntityAI killerEntity = EntityAI.Cast(killer);
-			if (!killerEntity || killerEntity.GetHierarchyRootPlayer() != this)
-				return false;
-		}
+			return false;
 
 		float window = HarambeManager.Get().GetSettings().mauled.creditWindowSeconds;
 		return g_Game.GetTime() - m_Harambe_LastHitTime <= window * 1000;

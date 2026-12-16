@@ -82,13 +82,15 @@ Final layout:
 8. For a quick kill test, set `healthMultiplier` to `0.1` in `settings.json` and restart. He then takes 10× damage.
 
 ### Test checklist
+Messages pick a random meme line by default, so titles vary. Set `memes.enabled` to `false` in `settings.json` to always get the plain first line ("Harambe has fallen", "Harambe has been sighted", "Harambe got his revenge").
+
 - [ ] Server starts with no script compile errors.
 - [ ] The bear is solid black with no fur cards (placeholder coat), and its name in the vicinity/inventory reads "Harambe".
 - [ ] Walk within 40 m: the bear roar plays and "Harambe is beating his chest" appears, no more than once per 20 s.
-- [ ] Kill him: every player sees "Harambe has fallen. Killed by …", and `kills.json` updates.
-- [ ] Let him kill you (remove `SetAllowDamage(false)` from `init.c` first): everyone sees "Harambe got his revenge…", and `kills.json` `playersKilled` goes up.
+- [ ] Kill him: every player sees a death title (such as "Harambe has fallen") with "Killed by <you>", even with `healthMultiplier` 0.1, and `kills.json` updates.
+- [ ] Let him kill you (remove `SetAllowDamage(false)` from `init.c` first): everyone sees a revenge title (such as "Harambe got his revenge") naming you, and `kills.json` `playersKilled` goes up.
 - [ ] Set `discord.webhookUrl`: the message arrives in Discord.
 - [ ] Skin him: bananas drop, along with the usual bear meat and pelt.
-- [ ] Set `sightings.cooldownMinutes` to 1: a "sighted near <town>" message appears.
-- [ ] Remove `@Harambe_AllBears`: vanilla bears are normal again and `Animal_Harambe` still works.
-- [ ] Mixed `events.xml` snippet: check the bear/Harambe ratio over several restarts.
+- [ ] Set `sightings.cooldownMinutes` to 1: a sighting message naming the nearest town appears.
+- [ ] Remove `@Harambe_AllBears` and change the `init.c` spawn to `"Animal_Harambe"`: the spawned animal is the black Harambe with all the features, and wild bears are brown and normal again.
+- [ ] Mixed setup (`server-snippets/mixed.*.xml`, main mod only): after a restart, both bears and Harambes exist in the world (check with an admin tool).
